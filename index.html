@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineCritique | Movie Review</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e50914;
+            --primary-dark: #b20710;
+            --primary-glow: rgba(229, 9, 20, 0.35);
+            --bg: #080808;
+            --card: #121212;
+            --card-hover: #1a1a1a;
+            --text: #ffffff;
+            --text-muted: #a3a3a3;
+            --accent: #f5c518;
+            --success: #2ecc71;
+            --border: #222222;
+            --radius: 18px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ========== NAVBAR ========== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(8, 8, 8, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+        }
+
+        .nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+        .logo span { color: white; }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.25s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            background: radial-gradient(ellipse at top, #1c0505 0%, #080808 65%);
+            padding: 6rem 1.5rem 5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(229,9,20,0.08) 0%, transparent 50%);
+            animation: pulse 12s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 6vw, 3.6rem);
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(90deg, #ffffff 20%, #e50914 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 0 auto 2.2rem;
+            position: relative;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px var(--primary-glow);
+            position: relative;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px var(--primary-glow);
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 7px;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--primary), #ff4d4d);
+            border-radius: 4px;
+        }
+
+        /* Structure Cards */
+        .structure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.6rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .structure-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .structure-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .structure-card:hover {
+            transform: translateY(-8px);
+            background: var(--card-hover);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border-color: #333;
+        }
+
+        .structure-card:hover::before {
+            opacity: 1;
+        }
+
+        .structure-card .num {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), #ff3333);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 15px rgba(229,9,20,0.3);
+        }
+
+        .structure-card h3 {
+            font-size: 1.22rem;
+            margin-bottom: 0.6rem;
+            font-weight: 700;
+        }
+
+        .structure-card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
+        /* Content Boxes */
+        .content-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .content-box h3 {
+            font-size: 1.35rem;
+            margin-bottom: 1.2rem;
+            color: var(--accent);
+        }
+
+        .content-box p {
+            color: var(--text-muted);
+            margin-bottom: 0.9rem;
+            font-size: 1.05rem;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.4rem;
+            margin-top: 1.6rem;
+        }
+
+        .tip-card {
+            background: #1a1a1a;
+            border-radius: 14px;
+            padding: 1.6rem;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.25s ease;
+        }
+
+        .tip-card:hover {
+            transform: translateX(6px);
+        }
+
+        .tip-card h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1.08rem;
+        }
+
+        .tip-card p {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            margin: 0;
+        }
+
+        /* ========== REVIEW CARD ========== */
+        .review-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+            margin-top: 1rem;
+        }
+
+        .review-header {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            background: linear-gradient(135deg, #1a0808 0%, #121212 100%);
+        }
+
+        .poster {
+            background: linear-gradient(160deg, #2b0a0a, #0f0f0f);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            border-right: 1px solid var(--border);
+            position: relative;
+        }
+
+        .poster .emoji {
+            font-size: 6rem;
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+
+        .poster .movie-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .poster .year {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .review-meta {
+            padding: 2.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .review-meta h1 {
+            font-size: 2.9rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 1.3rem;
+            margin-bottom: 1.6rem;
+        }
+
+        .score {
+            background: var(--accent);
+            color: #000;
+            font-size: 2rem;
+            font-weight: 800;
+            padding: 0.45rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(245,197,24,0.3);
+        }
+
+        .stars {
+            color: var(--accent);
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+        }
+
+        .meta-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.4rem;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 1.6rem;
+        }
+
+        .tags {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(229, 9, 20, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(229, 9, 20, 0.35);
+            padding: 0.35rem 1rem;
+            border-radius: 30px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .review-body {
+            padding: 3rem;
+        }
+
+        .review-section {
+            margin-bottom: 3rem;
+        }
+
+        .review-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .review-section h2 span {
+            background: linear-gradient(135deg, var(--primary), #ff3333);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(229,9,20,0.3);
+        }
+
+        .review-section p {
+            color: var(--text-muted);
+            margin-bottom: 1.1rem;
+            font-size: 1.07rem;
+        }
+
+        /* Info Table */
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a1a;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .info-table th,
+        .info-table td {
+            padding: 1.1rem 1.4rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-table th {
+            background: rgba(229, 9, 20, 0.12);
+            color: var(--primary);
+            font-weight: 600;
+            width: 30%;
+        }
+
+        .info-table td {
+            color: var(--text-muted);
+        }
+
+        .info-table tr:last-child th,
+        .info-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Pros & Cons */
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.6rem;
+            margin-top: 1.4rem;
+        }
+
+        .box {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 1.8rem;
+            transition: transform 0.25s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-4px);
+        }
+
+        .box.pros h3 {
+            color: var(--success);
+            margin-bottom: 1.1rem;
+            font-size: 1.2rem;
+        }
+
+        .box.cons h3 {
+            color: var(--primary);
+            margin-bottom: 1.1rem;
+            font-size: 1.2rem;
+        }
+
+        .box ul {
+            list-style: none;
+        }
+
+        .box li {
+            padding: 0.45rem 0;
+            padding-left: 1.7rem;
+            position: relative;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        .box.pros li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .box.cons li::before {
+            content: "✗";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Verdict */
+        .verdict {
+            background: linear-gradient(145deg, #1a0808, #0f0f0f);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.8rem;
+            text-align: center;
+        }
+
+        .verdict .final-score {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 0.8rem 0 1.4rem;
+            text-shadow: 0 0 30px rgba(245,197,24,0.3);
+        }
+
+        .verdict p {
+            max-width: 700px;
+            margin: 0 auto 1rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.8rem;
+            color: #555;
+            font-size: 0.92rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .review-header {
+                grid-template-columns: 1fr;
+            }
+
+            .poster {
+                min-height: 280px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .pros-cons {
+                grid-template-columns: 1fr;
+            }
+
+            .review-meta h1 {
+                font-size: 2.3rem;
+            }
+
+            .review-body {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 4rem 1.2rem 3.5rem;
+            }
+
+            .nav-links {
+                gap: 1.2rem;
+            }
+
+            .nav-links a {
+                font-size: 0.88rem;
+            }
+
+            .structure-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .review-meta {
+                padding: 2rem;
+            }
+
+            .review-meta h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="logo">Cine<span>Critique</span></div>
+            <ul class="nav-links">
+                <li><a href="#structure">Structure</a></li>
+                <li><a href="#review">Laxmii Review</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Movie Review Guide</h1>
+        <p>Learn the standard structure of a movie review and explore a complete sample review of the film <strong>Laxmii</strong>.</p>
+        <a href="#review" class="btn">Go to Laxmii Review →</a>
+    </section>
+
+    <div class="container">
+
+        <!-- ==================== STRUCTURE SECTION ==================== -->
+        <div id="structure">
+            <h2 class="section-title">Structure of a Movie Review</h2>
+
+            <div class="structure-grid">
+                <div class="structure-card">
+                    <div class="num">1</div>
+                    <h3>Basic Information</h3>
+                    <p>Start by giving the essential details of the film such as director, producer, genre, runtime and year of release.</p>
+                </div>
+
+                <div class="structure-card">
+                    <div class="num">2</div>
+                    <h3>Introduction & Plot Summary</h3>
+                    <p>Write a short introduction and provide a clear, spoiler-free summary of the main story.</p>
+                </div>
+
+                <div class="structure-card">
+                    <div class="num">3</div>
+                    <h3>Themes & Story Highlights</h3>
+                    <p>Discuss the important themes of the film and highlight the most memorable or emotional moments.</p>
+                </div>
+
+                <div class="structure-card">
+                    <div class="num">4</div>
+                    <h3>Acting, Direction & Technical Aspects</h3>
+                    <p>Comment on the performances, direction, music, cinematography and overall technical quality.</p>
+                </div>
+
+                <div class="structure-card">
+                    <div class="num">5</div>
+                    <h3>Strengths & Weaknesses</h3>
+                    <p>Present a balanced view by listing the strong points as well as the weaknesses of the movie.</p>
+                </div>
+
+                <div class="structure-card">
+                    <div class="num">6</div>
+                    <h3>Conclusion & Recommendation</h3>
+                    <p>End with your overall opinion, a clear rating, and recommend the film to the suitable audience.</p>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="content-box">
+                <h3>Useful Tips for Writing a Good Movie Review</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>Be Honest</h4>
+                        <p>Write your true opinion. A review is valuable when it is sincere and balanced.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Avoid Spoilers</h4>
+                        <p>Do not reveal major twists or the ending. Let the audience experience the film themselves.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Support Your Opinion</h4>
+                        <p>Explain why you liked or disliked something with clear reasons and examples.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>Keep It Clear</h4>
+                        <p>Use simple and direct language so that any reader can easily understand your review.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== LAXMII REVIEW ==================== -->
+        <div id="review">
+            <h2 class="section-title" style="margin-top: 3.5rem;">Sample Review: Laxmii</h2>
+
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="poster">
+                        <div class="emoji">👻</div>
+                        <div class="movie-title">LAXMII</div>
+                        <div class="year">2020 • Horror Comedy</div>
+                    </div>
+                    <div class="review-meta">
+                        <h1>Laxmii</h1>
+                        <p class="subtitle">Formerly titled <em>Laxmmi Bomb</em></p>
+
+                        <div class="rating-row">
+                            <div class="score">5.5</div>
+                            <div>
+                                <div class="stars">★★½☆☆</div>
+                                <div style="font-size:0.85rem;color:#888;margin-top:2px;">out of 10</div>
+                            </div>
+                        </div>
+
+                        <div class="meta-info">
+                            <span>📅 2020</span>
+                            <span>⏱️ 141 min</span>
+                            <span>🗣️ Hindi</span>
+                            <span>🎬 Raghava Lawrence</span>
+                        </div>
+
+                        <div class="tags">
+                            <span class="tag">Horror</span>
+                            <span class="tag">Comedy</span>
+                            <span class="tag">Drama</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-body">
+
+                    <!-- 1 -->
+                    <div class="review-section">
+                        <h2><span>1</span> Basic Information</h2>
+                        <table class="info-table">
+                            <tr>
+                                <th>Director</th>
+                                <td>Raghava Lawrence</td>
+                            </tr>
+                            <tr>
+                                <th>Producer</th>
+                                <td>Cape of Good Films, Fox Star Studios, Shabinaa Entertainment, Tusshar Entertainment House</td>
+                            </tr>
+                            <tr>
+                                <th>Genre</th>
+                                <td>Horror Comedy / Drama</td>
+                            </tr>
+                            <tr>
+                                <th>Runtime</th>
+                                <td>141 minutes</td>
+                            </tr>
+                            <tr>
+                                <th>Year of Release</th>
+                                <td>2020</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- 2 -->
+                    <div class="review-section">
+                        <h2><span>2</span> Introduction & Plot Summary</h2>
+                        <p>
+                            <em>Laxmii</em> is a Hindi horror-comedy film directed by Raghava Lawrence. It is an official remake of his own Tamil film <em>Kanchana</em> (2011). The story revolves around Asif, a rational man who does not believe in ghosts or superstitions. He is married to Rashmi against the wishes of her conservative family.
+                        </p>
+                        <p>
+                            When the couple visits Rashmi’s parents in Daman for their silver wedding anniversary, strange events begin to take place. Asif soon becomes possessed by the spirit of a transgender woman named Laxmii, who is seeking justice for the wrongs done to her in the past. The film mixes horror, comedy and a social message about acceptance.
+                        </p>
+                    </div>
+
+                    <!-- 3 -->
+                    <div class="review-section">
+                        <h2><span>3</span> Themes & Story Highlights</h2>
+                        <p>
+                            The film deals with important themes such as interfaith marriage, the conflict between science and superstition, and the struggles faced by the transgender community. It tries to show that love and humanity are more important than social labels or religious differences.
+                        </p>
+                        <p>
+                            The relationship between Asif and Rashmi remains a positive element throughout the film. The second half becomes more emotional when the tragic backstory of Laxmii is revealed. These moments give the film its strongest emotional impact.
+                        </p>
+                    </div>
+
+                    <!-- 4 -->
+                    <div class="review-section">
+                        <h2><span>4</span> Acting, Direction & Technical Aspects</h2>
+                        <p>
+                            The lead actor gives a highly energetic performance and carries the film almost single-handedly. He is convincing both as the rational Asif and as the fierce spirit of Laxmii. The actor who plays the original Laxmii also delivers a sincere and dignified performance.
+                        </p>
+                        <p>
+                            Director Raghava Lawrence remains faithful to his original Tamil film. However, the first half is slow and depends too much on jump scares and loud background music. The music is often overpowering, while the cinematography and production design are average.
+                        </p>
+                    </div>
+
+                    <!-- 5 -->
+                    <div class="review-section">
+                        <h2><span>5</span> Strengths & Weaknesses</h2>
+                        <div class="pros-cons">
+                            <div class="box pros">
+                                <h3>✓ Strengths</h3>
+                                <ul>
+                                    <li>Energetic dual performance by the lead actor</li>
+                                    <li>Sincere portrayal of the character Laxmii</li>
+                                    <li>Emotional moments in the second half</li>
+                                    <li>Positive message about acceptance and justice</li>
+                                    <li>Entertaining for fans of commercial horror-comedy</li>
+                                </ul>
+                            </div>
+                            <div class="box cons">
+                                <h3>✗ Weaknesses</h3>
+                                <ul>
+                                    <li>Slow and repetitive first half</li>
+                                    <li>Overuse of jump scares and loud music</li>
+                                    <li>Comedy that often fails to create laughter</li>
+                                    <li>Stereotypical handling of sensitive themes</li>
+                                    <li>Predictable story and weak supporting roles</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6 -->
+                    <div class="review-section">
+                        <h2><span>6</span> Conclusion & Recommendation</h2>
+                        <div class="verdict">
+                            <div class="final-score">5.5 / 10</div>
+                            <p>
+                                <em>Laxmii</em> is a mixed experience. It has good intentions and benefits from a strong lead performance, but uneven pacing and loud execution reduce its overall impact.
+                            </p>
+                            <p>
+                                The film can be watched by those who enjoy loud commercial horror-comedies. It is an average one-time watch with a few memorable emotional moments.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        © 2025 CineCritique — Insightful Movie Reviews
+    </footer>
+
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
